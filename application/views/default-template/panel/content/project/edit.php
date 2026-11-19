@@ -41,6 +41,14 @@
                                     <input class="form-control input-masked" value="<?=set_value("project-initial-building-budget",$project['initial_building_budget_pro'])?>" required name="project-initial-building-budget" placeholder="Importe de construccion" data-inputmask="'alias': 'decimal', 'groupSeparator': ',', 'autoGroup': true">
                                 </div>
                             </div>
+                            <div class="col-md-3">
+                                <div class="form-group">
+                                    <label>Estaqueador por defecto</label>
+                                    <input class="form-control" value="<?=set_value("default-staker", $project['default_staker'])?>" required name="default-staker" placeholder="Estaqueador por defecto">
+                                    <em>Este valor se utilizará como estaqueador por defecto para los proyectos que han sido aprobados al momento de su creación</em>
+                                    <div id="error-default-staker"></div>
+                                </div>
+                            </div>
                         </div>
                         <div class="row">
                             <div class="col-md-3">

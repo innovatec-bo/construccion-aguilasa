@@ -179,6 +179,7 @@ class Project extends PrivateController
 
             if(isset($formData["instant-approvement"]))
             {
+                $defaultStaker = $formData["default-staker"]?$formData["default-staker"]:"Estaqueador por defecto";
                 $entryDate = $formData["approved-entry-date"];
                 $statusDetail = $formData["approved-detail"];
                 $design = $formData["design-budget"];
@@ -190,6 +191,8 @@ class Project extends PrivateController
                 $rightOfWay = $formData["right-of-way-budget"];
                 $secondaryCode = $formData["secondary-code"];
                 $manpowerFileId = !isset($formData["manpower-file-id"]) || $formData["manpower-file-id"] == ''?NULL:$formData["manpower-file-id"];
+                $project->setDefaultStaker($defaultStaker);
+                $project->save();
                 $project->approveThisProject($entryDate, $statusDetail, $design, $building, $graphNumber, $reservationNumber, $transportation, $liveLine, $rightOfWay, $secondaryCode, $manpowerFileId);
             }
 
@@ -337,6 +340,7 @@ class Project extends PrivateController
                 $minorEnlargement = 'AM';
             }
             $project->setMinorEnlargement($minorEnlargement);
+            $project->setDefaultStaker($formData["default-staker"]?$formData["default-staker"]:"Estaqueador por defecto");
             $project->save();
             //The status isn't empty when is send to design
             if($projectStatus != "")

@@ -323,14 +323,24 @@
                             <div class="row">
                                 <div class="col-md-12">
                                     <div class="row">
+                                        <div class="col-md-4 mb-2">
+                                            <label>Estaqueador por defecto</label>
+                                            <div class="form-group mb-0">
+                                                <input class="form-control" value="Estaqueador por defecto" name="default-staker" placeholder="Estaqueador por defecto" required="" data-parsley-group="approved" data-parsley-errors-container="#error-default-staker">
+                                            </div>
+                                            <em>Los proyectos aprobados en esta punto, requieren de un estaqueador por defecto para evistar campos en blanco en los reportes</em>
+                                            <div id="error-default-staker"></div>
+                                        </div>
+                                    </div>
+                                    <div class="row">
                                         <div class="col-md-6">
                                             <div class="form-group">
                                                 <label>Fecha de aprobacion</label>
                                                 <div class="input-group date date-time-picker">
                                                     <input name="approved-entry-date" readonly="" class="form-control" required="" data-parsley-group="approved" data-parsley-errors-container="#error-approved-entry-date">
-                                                    <span class="input-group-addon">
-                                                    <span class="glyphicon glyphicon-calendar"></span>
-                                                </span>
+                                                        <span class="input-group-addon">
+                                                        <span class="glyphicon glyphicon-calendar"></span>
+                                                    </span>
                                                 </div>
                                                 <div id="error-approved-entry-date"></div>
                                             </div>
