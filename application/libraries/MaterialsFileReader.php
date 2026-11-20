@@ -218,26 +218,23 @@ class MaterialsFileReader
 
     private function _detectDelimiter(string $filePath): string
     {
-        $possibleDelimiters = [",", ";", "\t", "|"];
-        $counts = array_fill_keys($possibleDelimiters, 0);
+        $possibleDelimiters = [";", ",", "\t", "|"];
+        $lines = @file($filePath, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES) ?: [];
 
-        $handle = fopen($filePath, 'r');
-        if ($handle) {
-            // Leer solo la primera línea para detectar el delimitador
-            $line = fgets($handle);
-            fclose($handle);
-
-            foreach ($possibleDelimiters as $delimiter) {
-                $counts[$delimiter] = substr_count($line, $delimiter);
+        foreach ($lines as $line) {
+            if (preg_match('/^\s*"?ITEM"?\s*([;,\t|])/i', $line, $m)) {
+                return $m[1];
             }
-
-            // Elegir el delimitador con más coincidencias
-            arsort($counts);
-            return key($counts);
         }
 
-        // Por defecto, coma
-        return ",";
+        $counts = array_fill_keys($possibleDelimiters, 0);
+        foreach (array_slice($lines, 0, 20) as $line) {
+            foreach ($possibleDelimiters as $d) {
+                $counts[$d] += substr_count($line, $d);
+            }
+        }
+        arsort($counts);
+        return reset($counts) > 0 ? key($counts) : ';';
     }
 
 	private function _setMaterialListFromExcelFile() : void
