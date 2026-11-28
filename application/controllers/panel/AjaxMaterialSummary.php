@@ -152,4 +152,13 @@ class AjaxMaterialSummary extends PrivateController
 		$response["data"]['list'] = $list;
 		echo json_encode($response);exit;
 	}
+
+	public function getWarehouseStock()
+	{
+		$ids = explode(',', (string)$this->input->get('material_ids'));
+		echo json_encode(WarehouseStockClient::stock($ids));exit;
+		// $this->output
+		// 	->set_content_type('application/json')
+		// 	->set_output(json_encode(WarehouseStockClient::stock($ids)));
+	}
 }

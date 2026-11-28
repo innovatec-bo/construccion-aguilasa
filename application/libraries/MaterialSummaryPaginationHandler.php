@@ -260,7 +260,7 @@ class MaterialSummaryPaginationHandler extends BasePaginationHandler
 				"quantity_materials_delivered_to_builder" => $row->quantity_materials_delivered_to_builder,
 				"quantity_materials_delivered_to_cre" => $row->quantity_materials_delivered_to_cre,
 				"quantity_materials_returned_by_builder" => $row->quantity_materials_returned_by_builder,
-				"quantity_in_warehouse" => $row->quantity_in_warehouse
+				"quantity_in_warehouse" => $row->quantity_in_warehouse,
 			);
 		}
 

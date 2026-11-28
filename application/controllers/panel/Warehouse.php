@@ -113,6 +113,35 @@ class Warehouse extends PrivateController
 			$entryDate = date_format($entryDate, 'Y-m-d');
 			$entryDate = $entryDate." ".date("H:i:s");
 			$materials = array_values($formData['summary']);
+
+			// ---- No inventarse materiales ----
+			// Entregas (4), prestamos (17) y devoluciones a CRE (8) no pueden dejar el stock GLOBAL del almacen
+			// (material + estado, todos los proyectos juntos) en negativo. La regla vive en Serebo2 (WarehouseStock);
+			// aqui solo se consulta. Esta lista solo evita llamadas innecesarias: Serebo2 es quien decide.
+			if(in_array((int)$summaryType, [4, 8, 17], TRUE))
+			{
+				$stockLines = [];
+				foreach($materials as $material)
+				{
+					if(!isset($material['id']) || !isset($material['quantity']) || !is_numeric($material['quantity']) || (float)$material['quantity'] < 0)
+					{
+						$this->session->set_flashdata("errorMessage", "La cantidad de uno de los materiales no es v&aacute;lida.");
+						redirect(base_url("panel/Warehouse/".$method));
+					}
+					$stockLines[] = [
+						'material_id' => (int)$material['id'],
+						'status_id'   => (isset($material['status']) && $material['status'] !== '') ? (int)$material['status'] : NULL,
+						'quantity'    => (float)$material['quantity'],
+					];
+				}
+				$stockCheck = WarehouseStockClient::check((int)$summaryType, $stockLines);
+				if(!$stockCheck['ok'])
+				{
+					$this->session->set_flashdata("errorMessage", nl2br(htmlspecialchars(WarehouseStockClient::message($stockCheck))));
+					redirect(base_url("panel/Warehouse/".$method));
+				}
+			}
+
 			$summaryWithBuilderAndFiscal = [4,10,11,14,15,17,18];
 			$summaryWithReservationNumber = [2,3,8];
 			$currentUser = PrivateController::getSessionUser();

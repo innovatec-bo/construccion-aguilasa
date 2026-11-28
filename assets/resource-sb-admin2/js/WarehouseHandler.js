@@ -42,6 +42,8 @@ class WarehouseHandler {
         WarehouseHandler._applyRowspan(rows, rowData, rowDataSummary);
         WarehouseHandler.columnsVisibility();
         WarehouseHandler._initInputMask();
+        WarehouseHandler._clampNegativeQuantities();
+        WarehouseHandler.refreshWarehouseStock();
     }
     static _initInputMask() {
         $(".input-masked").inputmask();
@@ -65,7 +67,7 @@ class WarehouseHandler {
      */
     static _applyRowspan(rows, rowData, rowDataSummary) {
         //Add colspan
-        let toApplyRowspan = ['material_code', 'material_description', 'quantity_assigned_materials', 'quantity_picked_up_from_cre', 'pending_material_in_cre', 'quantity_materials_delivered_to_builder', 'request_materials_quantity', 'quantity_in_warehouse', 'all_quantity_in_warehouse'];
+        let toApplyRowspan = ['material_code', 'material_description', 'quantity_assigned_materials', 'quantity_picked_up_from_cre', 'pending_material_in_cre', 'quantity_materials_delivered_to_builder', 'request_materials_quantity', 'quantity_in_warehouse'];
         for (let columnKey in WarehouseHandler.columnsDefinition) {
             let columnIndex = WarehouseHandler.columnsDefinition[columnKey];
             if (toApplyRowspan.indexOf(columnKey) >= 0) {
@@ -154,6 +156,8 @@ class WarehouseHandler {
         let $tableBody = $('#table-body');
         WarehouseHandler.emptyTable($tableBody);
         $tableBody.append(html);
+        WarehouseHandler._clampNegativeQuantities();
+        WarehouseHandler.refreshWarehouseStock();
     }
     static emptyTable(tableBody) {
         tableBody.html('');
@@ -197,6 +201,7 @@ class WarehouseHandler {
         let quantityRequested = typeof $tr.find('.quantity') == 'string' ? parseFloat($tr.find('.quantity').data('quantity-requested').replace(',', '')) : parseFloat($tr.find('.quantity').data('quantity-requested'));
         let response;
         let message;
+        let stockResult = WarehouseHandler._validateGeneralStock($tr);
         switch (summaryTypeKeyword) {
             case 'materials_picked_up_from_cre':
                 response = inputValue <= pendingMaterialInCre;
@@ -205,6 +210,15 @@ class WarehouseHandler {
             case 'materials_delivered_to_builder':
                 response = isNaN(quantityRequested) ? true : inputValue <= quantityRequested;
                 message = 'No puede llevar mas que la cantidad solicitada.';
+                if (response) {
+                    response = stockResult.ok;
+                    message = stockResult.message;
+                }
+                break;
+            case 'materials_delivered_to_builder_loan':
+            case 'materials_delivered_to_cre':
+                response = stockResult.ok;
+                message = stockResult.message;
                 break;
             case 'request_materials':
                 response = inputValue <= quantitInWarehouse;
@@ -222,6 +236,87 @@ class WarehouseHandler {
         // 	requestedQuantity += +this.value;
         // });
         return response;
+    }
+    static _clampNegativeQuantities() {
+        // la cantidad que se precarga es el saldo del proyecto en almacen, que puede ser negativo: se parte de cero
+        $('#table-body input.quantity').each(function (i, el) {
+            let q = parseFloat(String($(el).val()).replace(',', ''));
+            if (!isNaN(q) && q < 0)
+                $(el).val('0.00');
+        });
+    }
+    static refreshWarehouseStock() {
+        let ids = [];
+        $('#table-body tr').each(function (i, tr) {
+            let id = $(tr).find('input[name$="[id]"]').val();
+            if (id && ids.indexOf(id) < 0)
+                ids.push(id);
+        });
+        if (ids.length == 0)
+            return;
+        $.ajax({
+            url: base_url + 'panel/AjaxMaterialSummary/getWarehouseStock',
+            dataType: "json",
+            type: "GET",
+            data: { material_ids: ids.join(',') },
+            success: function (response) {
+                if (!response || !response.ok) {
+                    // sin dato: no se bloquea en pantalla, el servidor valida igual al guardar
+                    toastr.warning('No se pudo consultar el stock general del almacen.', '', { 'progressBar': true });
+                    return;
+                }
+                // los materiales consultados sin movimientos tienen stock 0 en todos los estados
+                $.each(ids, function (i, id) {
+                    for (let statusId = 1; statusId <= 4; statusId++)
+                        WarehouseHandler.stockByKey[id + '|' + statusId] = 0;
+                });
+                $.each(response.balances, function (i, b) {
+                    WarehouseHandler.stockByKey[b.material_id + '|' + b.status_id] = parseFloat(b.balance);
+                });
+                WarehouseHandler._renderStock();
+            }
+        });
+    }
+    /** Stock general (todos los proyectos) del material y estado de la fila, o null si aun no se consulto */
+    static _stockFor($tr) {
+        let key = $tr.find('input[name$="[id]"]').val() + '|' + $tr.find('select.status').val();
+        return WarehouseHandler.stockByKey.hasOwnProperty(key) ? WarehouseHandler.stockByKey[key] : null;
+    }
+    static _renderStock() {
+        $('#table-body tr').each(function (i, tr) {
+            let stock = WarehouseHandler._stockFor($(tr));
+            let $cell = $(tr).find('td.warehouse-stock');
+            $cell.text(stock === null ? '...' : stock.toFixed(2));
+            $cell.toggleClass('text-danger', stock !== null && stock <= 0);
+        });
+    }
+    /** Suma lo pedido en la lista para un mismo material y estado (varias filas pueden repetirlo) */
+    static _requestedInForm(materialId, statusId) {
+        let total = 0;
+        $('#table-body tr').each(function (i, tr) {
+            if ($(tr).find('input[name$="[id]"]').val() == materialId && $(tr).find('select.status').val() == statusId) {
+                let q = parseFloat(String($(tr).find('input.quantity').val()).replace(',', ''));
+                if (!isNaN(q))
+                    total += q;
+            }
+        });
+        return total;
+    }
+    /** Regla "no inventarse materiales" en pantalla. El servidor la vuelve a validar al guardar. */
+    static _validateGeneralStock($tr) {
+        let quantity = parseFloat(String($tr.find('input.quantity').val()).replace(',', ''));
+        if (!isNaN(quantity) && quantity < -0.005)
+            return { ok: false, message: 'La cantidad no puede ser negativa.' };
+        let stock = WarehouseHandler._stockFor($tr);
+        if (stock === null)
+            return { ok: true, message: '' };
+        let requested = WarehouseHandler._requestedInForm($tr.find('input[name$="[id]"]').val(), $tr.find('select.status').val());
+        // Solo se bloquea lo que saca material: una fila en cero (movimiento en cero) siempre es valida, igual que en
+        // el servidor, donde un saldo que ya era negativo no impide un movimiento que no lo empeora.
+        return {
+            ok: isNaN(quantity) || quantity <= 0.005 || requested <= stock + 0.005,
+            message: 'No hay material suficiente en el almacen (disponible: ' + stock.toFixed(2) + ', en esta lista: ' + requested.toFixed(2) + ').'
+        };
     }
     loadRequestedData() {
         let _this = this;
@@ -353,9 +448,19 @@ class WarehouseHandler {
             let $tableBody = $('#table-body');
             WarehouseHandler.emptyTable($tableBody);
         });
+        $(document).on('change', 'select.status', function () {
+            WarehouseHandler._renderStock();
+            let materialId = $(this).closest('tr').find('input[name$="[id]"]').val();
+            $('#table-body tr').each(function (i, tr) {
+                if ($(tr).find('input[name$="[id]"]').val() == materialId)
+                    $(tr).find('input.quantity').parsley().validate();
+            });
+        });
         $(document).on('click', '.wh-set-cero-as-movement', function () {
             $("input.quantity").val("0.00");
         });
     }
 }
 WarehouseHandler.columnsDefinition = [];
+/** Stock GENERAL del almacen por "materialId|estadoId" (viene de Serebo2 por panel/AjaxMaterialSummary/getWarehouseStock) */
+WarehouseHandler.stockByKey = {};

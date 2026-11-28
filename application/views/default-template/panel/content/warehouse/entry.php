@@ -79,11 +79,11 @@
 								$columnsToShow = "material_code,material_description,movement,tension,status";
 							break;
 							case 'materials_delivered_to_builder':
-								$columnsToShow = "material_code,material_description,quantity_assigned_materials,quantity_picked_up_from_cre,pending_material_in_cre,quantity_materials_delivered_to_builder,request_materials_quantity,quantity_in_warehouse,movement,tension,status,delivered_to_builder_detail";
+								$columnsToShow = "material_code,material_description,quantity_assigned_materials,quantity_picked_up_from_cre,pending_material_in_cre,quantity_materials_delivered_to_builder,request_materials_quantity,quantity_in_warehouse,all_quantity_in_warehouse,movement,tension,status,delivered_to_builder_detail";
 							break;
 							default:
 							//all_quantity_in_warehouse,
-								$columnsToShow = "material_code,material_description,quantity_assigned_materials,quantity_picked_up_from_cre,pending_material_in_cre,quantity_materials_delivered_to_builder,request_materials_quantity,quantity_in_warehouse,movement,tension,status";
+								$columnsToShow = "material_code,material_description,quantity_assigned_materials,quantity_picked_up_from_cre,pending_material_in_cre,quantity_materials_delivered_to_builder,request_materials_quantity,quantity_in_warehouse,all_quantity_in_warehouse,movement,tension,status";
 
 						}
 						$options .= "<option data-keyword='{$summaryType->getKeyword()}' value='{$summaryType->getId()}' data-columns='$columnsToShow'>{$summaryType->getName()}</option>";
@@ -224,10 +224,10 @@
 							<div data-toggle="tooltip" data-placement="top" title="Cantidad solicitada por un fiscal de Interno">Comprometido<br>Internamente <i class="fa fa-fw fa-info-circle" style="font-size: 15px;color:#f0ad4e"></i></div> 
 						</th>
 						<th>
-							<div data-toggle="tooltip" data-placement="top" title="Diferencia entre los ingresos y egresos de almacen">Disponible<br>en el almac&eacute;n <i class="fa fa-fw fa-info-circle" style="font-size: 15px;color:#f0ad4e"></i></div>
+							<div data-toggle="tooltip" data-placement="top" title="Diferencia entre los ingresos y egresos de almacen, solo de este proyecto">Del proyecto<br>en el almac&eacute;n <i class="fa fa-fw fa-info-circle" style="font-size: 15px;color:#f0ad4e"></i></div>
 						</th>
 						<th class="bg-warning">
-							Disponible<br>en el almac&eacute;n
+							Disponible<br>en el almac&eacute;n<br>(general)
 						</th>
 						<th>Movimiento</th>
 						<th>Tension</th>

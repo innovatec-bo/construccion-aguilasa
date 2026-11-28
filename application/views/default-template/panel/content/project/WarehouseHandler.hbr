@@ -12,7 +12,7 @@
 		<td class="text-right">{{numberFormat data.quantity_materials_delivered_to_builder}}</td>
 		<td class="text-right">{{numberFormat data.request_materials_quantity}}</td>
 		<td class="text-right">{{numberFormat data.quantity_in_warehouse}}</td>
-		<td class="text-right bg-warning">{{numberFormat data.all_quantity_in_warehouse}}</td>
+		<td class="text-right bg-warning warehouse-stock">...</td>
 		<td class="text-right">
 			<input 
 			type="text" 
@@ -35,7 +35,7 @@
 				<option value="4" {{#ifCond data.tension_id_prm '==' 4}} selected="true" {{/ifCond}}>Indefinido</option>
 				<option value="1" {{#ifCond data.tension_id_prm '==' 1}} selected="true" {{/ifCond}}>Media</option>
 				<option value="2" {{#ifCond data.tension_id_prm '==' 2}} selected="true" {{/ifCond}}>Baja</option>
-				<option value="3" {{#ifCond data.tension_id_prm '==' 3}} selected="true" {{/ifCond}}>Transformador{{data.tension_id_prm}}</option>
+				<option value="3" {{#ifCond data.tension_id_prm '==' 3}} selected="true" {{/ifCond}}>Transformador</option>
 			</select>
 		</td>
 		<td>
