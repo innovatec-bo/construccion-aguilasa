@@ -125,6 +125,19 @@ class WarehouseHandler {
                     this.getSummaryByReservationNumber(optionSelected, projectId);
         }
     }
+    reservationNumberTextVisibility() {
+        let optionSelected = parseInt($('select[name=summary-type] option:selected').val());
+        let $component = $('#reservation-number-text-selection');
+        switch (optionSelected) {
+            case 9:
+            case 13:
+                $component.slideDown();
+                console.log('toc toc');
+                break;
+            default:
+                $component.slideUp();
+        }
+    }
     getSummaryByReservationNumber(summaryType, projectId, reservationNumber = "") {
         let _this = this;
         $.ajax({
@@ -384,6 +397,7 @@ class WarehouseHandler {
         $('select[name=summary-type]').on('change', function (e) {
             WarehouseHandler.builderSelectionVisibility();
             _this.reservationNumberVisibility();
+            _this.reservationNumberTextVisibility();
             WarehouseHandler.columnsVisibility();
         });
         $('select.project').on('select2:clear', function (e) {

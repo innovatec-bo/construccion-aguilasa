@@ -50,10 +50,23 @@ class Warehouse extends PrivateController
 		$this->complementHandler->addReactComponent('hello_world');
 
 		/** Server Side Validations **/
+		$this->form_validation->set_rules('project', 'Proyecto', 'trim|required');
 		$this->form_validation->set_rules('summary-type', 'Tipo de movimiento', 'trim|required');
 		//$this->form_validation->set_rules('summary', 'Materiales','callback_validate_summary_materials');
 		$this->form_validation->set_rules('summary[]', 'Materiales','trim|required');
-		$data = array();
+
+		$summaryType = $this->input->post('summary-type');
+
+		$typesWithSelectReservation = ['3', '8'];
+		$typesWithManualReservation = ['9', '13'];
+		if (in_array($summaryType, $typesWithSelectReservation)) {
+			$this->form_validation->set_rules('reservation-number', 'Nro reserva', 'trim|required');
+		}
+		elseif(in_array($summaryType, $typesWithManualReservation)){
+			$this->form_validation->set_rules('reservation-number-manual', 'Nro reserva(ingreso manual)', 'trim|required');
+		}
+		
+		$data = [];
 		$fiscals = Model_user::getByRoleKeyword('fiscal');
 		$builders = Model_user::getByRoleKeyword('builder');
 
@@ -92,17 +105,22 @@ class Warehouse extends PrivateController
 
 			$projectId = $formData['project'];
 			
-			$reservationNumber = $formData['reservation-number'];
-			if($reservationNumber == "")
-			{
-				$data = Model_material_summary::getReservationNumbersByProjectId($projectId);
-				if(count($data) > 0)
-					$reservationNumber = $data[0]['reservation_number'];
-				else
+			if (in_array($summaryType, $typesWithSelectReservation)) {
+				$reservationNumber = $formData['reservation-number'];
+				if($reservationNumber == "")
 				{
-					$this->session->set_flashdata("errorMessage", "La lista inicial de materiales no cuenta con el numero de reserva, por favor contacte con soporte.");
-					redirect(base_url("panel/Warehouse/".$method));
+					$data = Model_material_summary::getReservationNumbersByProjectId($projectId);
+					if(count($data) > 0)
+						$reservationNumber = $data[0]['reservation_number'];
+					else
+					{
+						$this->session->set_flashdata("errorMessage", "La lista inicial de materiales no cuenta con el numero de reserva, por favor contacte con soporte.");
+						redirect(base_url("panel/Warehouse/".$method));
+					}
 				}
+			}
+			elseif(in_array($summaryType, $typesWithManualReservation)){
+				$reservationNumber = $formData['reservation-number-manual'];
 			}
 
 			$summaryType = $formData['summary-type'];
@@ -143,7 +161,7 @@ class Warehouse extends PrivateController
 			}
 
 			$summaryWithBuilderAndFiscal = [4,10,11,14,15,17,18];
-			$summaryWithReservationNumber = [2,3,8];
+			$summaryWithReservationNumber = [2,3,8,9,13];
 			$currentUser = PrivateController::getSessionUser();
 			$currentUserId = isset($currentUser) ? $currentUser->id:NULL;
 

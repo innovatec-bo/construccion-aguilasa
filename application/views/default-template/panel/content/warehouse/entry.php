@@ -167,6 +167,10 @@
 					<option value="">--Elija un Nro. de reserva--</option>
 				</select>
 			</div>
+			<div class="form-group" id="reservation-number-text-selection" style="display: none">
+				<label>Nro reserva(ingreso manual)</label>
+				<input type="text" class="form-control input-sm" name="reservation-number-manual" placeholder="Ingrese un Nro. de reserva">
+			</div>
 		</div>
 	</div>
 	<div class="row">
