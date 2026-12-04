@@ -177,7 +177,6 @@ class WarehouseHandler
 			case 9:
 			case 13:
 				$component.slideDown();
-				console.log('toc toc');
 				break;
 			default:
 				$component.slideUp();
