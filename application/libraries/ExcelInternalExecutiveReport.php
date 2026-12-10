@@ -11,7 +11,6 @@ class ExcelInternalExecutiveReport
     private array $_workflowDetail;
     private array $_generalExecutiveReportToPrint;
     private Spreadsheet $_phpSpreadsheet;
-    private array $_dependency;
     private array $_externalObservations;
     private string $_fileName;
 
@@ -26,31 +25,6 @@ class ExcelInternalExecutiveReport
         $this->_workflowDetail = array();
         $this->_generalExecutiveReportToPrint = array();
         $this->_phpSpreadsheet = new Spreadsheet();
-        $this->_dependency = array(
-			'juancgh@cre.com.bo' => 'Jorge Domínguez',
-			'joseeba@cre.com.bo' => 'Jorge Domínguez',
-			'miltonro@cre.com.bo' => 'Jorge Domínguez',
-			'rclaure@cruztel.com' => 'Jorge Domínguez',
-			'pablopdvm@gmail.com' => 'Jorge Domínguez',
-			'layonelrlm@cre.com.bo' => 'Jorge Domínguez',
-			'carlosagad@cre.com.bo' => 'Jorge Domínguez',
-			'diegoasr@cre.com.bo' => 'Jorge Domínguez',
-			'dariojfm@cre.com.bo' => 'Jorge Domínguez',
-			'paulrs@cre.com.bo' => 'Jorge Domínguez',
-			'robertomm@cre.com.bo' => 'Jorge Domínguez',
-			'christianvr@cre.com.bo' => 'Jorge Domínguez',
-			'luisdf@cre.com.bo' => 'Alberto Lovera',
-			'salviocm@cre.com.bo' => 'Alberto Lovera',
-			'rolandodc@cre.com.bo' => 'Alberto Lovera',
-			'juancmg@cre.com.bo' => 'Alberto Lovera',
-			'erlinac@cre.com.bo' => 'Alberto Lovera',
-			'mariodgr@cre.com.bo' => 'Alberto Lovera',
-			'josers@cre.com.bo' => 'Alberto Lovera',
-			'javiervm@cre.com.bo' => 'Alberto Lovera',
-			'miltonmr@cre.com.bo' => 'Alberto Lovera',
-			'jhonyvv@cre.com.bo' => 'Alberto Lovera',
-			'reneoom@cre.com.bo' => 'Alberto Lovera'
-		);
 		$this->_fileName = 'Informe Ejecutivo Interno - '.date("d.m.y h.i A").'.xlsx';
     }
 
@@ -201,9 +175,9 @@ class ExcelInternalExecutiveReport
 			if(is_null($sereboFiscal) || $statusKeyword == "project_return_materials")
 			{
 				$workArea = $row['work_area_pro'];
-				$sereboFiscal = 'Eddyson Copa';
+				$sereboFiscal = get_instance()->system_settings->getName('unassigned_gis');
 				if($workArea == 'gir')
-					$sereboFiscal = 'Mario Aguilera';
+					$sereboFiscal = get_instance()->system_settings->getName('unassigned_gir');
 			}
 			$this->_phpSpreadsheet->setActiveSheetIndexByName($sheetTitle)
                 ->setCellValue('A'.($i+1), $counter)
@@ -540,11 +514,11 @@ class ExcelInternalExecutiveReport
 			{
 				$workArea = $row['work_area_pro'];
 				$sereboFiscalId = 1000;
-				$sereboFiscalName = 'Eddyson Copa';
+				$sereboFiscalName = get_instance()->system_settings->getName('unassigned_gis');
 				if($workArea == 'gir')
 				{
 					$sereboFiscalId = 1001;
-					$sereboFiscalName = 'Mario Aguilera';
+					$sereboFiscalName = get_instance()->system_settings->getName('unassigned_gir');
 				}
 			}
 

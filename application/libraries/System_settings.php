@@ -5,6 +5,9 @@ use GuzzleHttp\Client;
 
 class System_settings
 {
+    private const CACHE_KEY = 'system_v2_settings';
+    private const BACKUP_KEY = 'system_v2_settings_backup';
+
     private static ?array $settings = null;
     private $ci;
 
@@ -21,9 +24,9 @@ class System_settings
             return;
         }
 
-        // 2. Intentar cargar desde la caché de archivos de CodeIgniter (1 hora de TTL)
+        // 2. Intentar cargar desde la caché de archivos de CodeIgniter
         $this->ci->load->driver('cache', ['adapter' => 'file', 'backup' => 'dummy']);
-        $cached = $this->ci->cache->get('system_v2_settings');
+        $cached = $this->ci->cache->get(self::CACHE_KEY);
 
         if ($cached && is_array($cached)) {
             self::$settings = $cached;
@@ -40,15 +43,24 @@ class System_settings
             $apiResponse = $client->request('GET', 'api/v1/settings');
             $body = json_decode($apiResponse->getBody()->getContents(), true);
 
-            self::$settings = $body['data'] ?? [];
+            if (empty($body['data'])) {
+                throw new \RuntimeException('Respuesta sin datos');
+            }
+            self::$settings = $body['data'];
 
-            // Guardar en la caché por 15 segundos
-            $this->ci->cache->save('system_v2_settings', self::$settings, 20);
+            // Caché corta y una copia de respaldo por 30 días
+            $this->ci->cache->save(self::CACHE_KEY, self::$settings, 20);
+            $this->ci->cache->save(self::BACKUP_KEY, self::$settings, 2592000);
 
         } catch (\Exception $e) {
             $errorMessage = 'Error quering system settings: ' . $e->getMessage();
             log_message('error', $errorMessage);
-            exit($errorMessage);
+
+            $backup = $this->ci->cache->get(self::BACKUP_KEY);
+            if (!$backup || !is_array($backup)) {
+                exit($errorMessage);
+            }
+            self::$settings = $backup;
         }
     }
 
@@ -95,6 +107,77 @@ class System_settings
     public function isDetailedTreeTrimmingEnabled(): bool
     {
         return self::$settings['system']['enable_detailed_tree_trimming'];
+    }
+
+    /* ---------------------------------------------------------------------
+     | Correos
+     * ------------------------------------------------------------------- */
+
+    private function emails(string $key): array
+    {
+        return self::$settings['emails'][$key] ?? [];
+    }
+
+    /** @return array{to: string[], cc: string[]} */
+    public function getRecipients(string $notification): array
+    {
+        $recipients = $this->emails('notifications')[$notification] ?? [];
+        if (empty($recipients['to']) && empty($recipients['cc'])) {
+            log_message('error', 'Notificacion sin destinatarios configurados: ' . $notification);
+        }
+        return ['to' => $recipients['to'] ?? [], 'cc' => $recipients['cc'] ?? []];
+    }
+
+    public function getCreSupervisors(string $fiscalEmail): array
+    {
+        $supervisors = [];
+        foreach ($this->emails('cre_groups') as $group) {
+            if (in_array($fiscalEmail, $group['fiscals'], true)) {
+                $supervisors = array_merge($supervisors, $group['supervisors']);
+            }
+        }
+        return array_values(array_unique($supervisors));
+    }
+
+    public function applyCreRules(array $cc, string $fiscalEmail, string $status): array
+    {
+        foreach ($this->emails('cre_rules') as $rule) {
+            $applies = in_array($fiscalEmail, $rule['if_fiscal'], true)
+                || array_intersect($rule['if_in_cc'], $cc);
+
+            if (!$applies) {
+                continue;
+            }
+            $cc = in_array($status, $rule['statuses'], true)
+                ? array_merge($cc, $rule['cc'])
+                : array_diff($cc, $rule['cc']);
+        }
+        return array_values(array_unique($cc));
+    }
+
+    public function getReplacement(string $email): ?array
+    {
+        foreach ($this->emails('replacements') as $replacement) {
+            if ($replacement['from'] === $email) {
+                return $replacement;
+            }
+        }
+        return null;
+    }
+
+    public function canSeeBudget(string $email): bool
+    {
+        return in_array($email, $this->emails('cre_budget_viewers'), true);
+    }
+
+    public function canAccessSystemV2(string $email): bool
+    {
+        return in_array($email, $this->emails('system_v2_access'), true);
+    }
+
+    public function getName(string $key): string
+    {
+        return (string) ($this->emails('names')[$key] ?? '');
     }
 
     public function all(): array

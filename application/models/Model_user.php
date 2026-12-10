@@ -128,16 +128,7 @@ class Model_user extends Model_user_base
             'emailFooterText' => $ci->system_settings->getEmailFooterText()
         ];
         $pathToFile = FCPATH.'assets/documents/ReporteDeConstruccionDeRedes_'.date("Y-m-d").".pdf";
-        $sendTo = array(
-            "vhsuarez@serebo.com",
-            "gilbertof@serebo.com","vh.suarez@serebo.com",
-            "maguilera@serebo.com",
-            "eddysonca@serebo.com",
-//            "genaromj@serebo.com",
-//            "walvarez@serebo.com",
-            "pablo.a.mendoza.v@gmail.com",
-//            "rubenaf@serebo.com"
-        );
+        $sendTo = $ci->system_settings->getRecipients('net_building')['to'];
         $TCPDFHandler = new NetBuildingReportPDF();
         $TCPDFHandler->PrintReport("F");
 
@@ -151,7 +142,7 @@ class Model_user extends Model_user_base
         $email->message($ci->load->view("default-template/panel/email-template/net-building-email.php", $data, true));
         try
         {
-            if($email->Send())
+            if(!empty($sendTo) && $email->Send())
             {
                 $sendMessageResponse['success'] = 1;
                 $sendMessageResponse['message'] = "Notice sent successfully.";
@@ -217,17 +208,11 @@ class Model_user extends Model_user_base
         ];
 
         $creFiscalEmail = $dataToSend['creFiscalEmail'];
+        if (empty($creFiscalEmail))
+        {
+            return [['success' => 0, 'message' => "\nFiscal CRE sin correo configurado: ".$dataToSend['creFiscalFullName']]];
+        }
         $supervisionList = PublicController::creFiscalSupervisingList($creFiscalEmail);
-        $sendToCC = array(
-            "vhsuarez@serebo.com",
-            "gilbertof@serebo.com",
-			"vh.suarez@serebo.com",
-            "maguilera@serebo.com",
-            "eddysonca@serebo.com",
-            "pablo.a.mendoza.v@gmail.com"
-        );
-
-        $sendToCC = array_merge($sendToCC, $supervisionList);
 
 		$subjectList = array(
 			"already_sent" => "Proyectos pendientes de aprobaci&oacute;n",
@@ -253,55 +238,16 @@ class Model_user extends Model_user_base
         $responseList = array();
         foreach($statusListToNotify as $status => $projectList)
         {
-            //special validation => when the fiscal is Sergio Medina and the status is as built then Dario will be included in supervising users
-            if($creFiscalEmail == 'sergiommp@cre.com.bo')
-            {
-                if($status == 'as_built')
-                {
-                    if((array_search('dariojfm@cre.com.bo', $sendToCC)) === FALSE) 
-                    {
-                        $sendToCC[] = 'dariojfm@cre.com.bo';
-                    }
-                }
-                else
-                {
-                    if (($key = array_search('dariojfm@cre.com.bo', $sendToCC)) !== FALSE) 
-                    {
-                        unset($sendToCC[$key]);
-                    }
-                }                
-            }
-            //special validation => If Sergio appears in supervising list, then lets add to Dario in same list but just on as built and conciliation
-            if (($key = array_search('sergiommp@cre.com.bo', $sendToCC)) !== FALSE)
-            {
-                if($status == 'as_built' || $status == 'conciliation_shipment')
-                {
-                    if((array_search('dariojfm@cre.com.bo', $sendToCC)) === FALSE)
-                    {
-                        $sendToCC[] = 'dariojfm@cre.com.bo';
-                    }
-                }
-                else
-                {
-                    if (($key = array_search('dariojfm@cre.com.bo', $sendToCC)) !== FALSE)
-                    {
-                        unset($sendToCC[$key]);
-                    }
-                }
-            }
+            // Copia configurada para el estado + supervisores del fiscal + reglas especiales (.env de Sistema v2)
+            $sendToCC = array_merge($ci->system_settings->getRecipients('cre_'.$status)['cc'], $supervisionList);
+            $sendToCC = $ci->system_settings->applyCreRules($sendToCC, $creFiscalEmail, $status);
 
             $data['creFiscalFullName'] = $creFiscalFullName;
             $data['subject'] = $subjectList[$status];
             $data['reference'] = $referenceList[$status];
             $data['shipmentDate'] = $shipmentDateList[$status];
             $data['projectList'] = $projectList;
-			$showBudget = 0;
-            if($creFiscalEmail == 'layonelrlm@cre.com.bo')
-			{
-				$showBudget = 1;
-			}
-
-            $data['showBudget'] = $showBudget;
+            $data['showBudget'] = (int) $ci->system_settings->canSeeBudget($creFiscalEmail);
             $listManagementBy = array_column($projectList, 'management_by_pro');
             $listManagementBy = array_unique($listManagementBy);
             $listManagementBy = implode(',',$listManagementBy);
@@ -366,11 +312,11 @@ class Model_user extends Model_user_base
         $shortText = array(
             "assign_to" => "Estimado fiscal_name,<br>por favor tomar nota de los siguientes proyectos que le fueron asignados.",
             "in_progress" => "Estimado fiscal_name,<br>por favor tomar nota de los siguientes proyectos en contruccion",
-            "paused" => "Estimado Eddyson Copa,<br>por favor verificar si estos proyectos seran reasignados o continuaran con fiscal_name.",
+            "paused" => "Estimado ".$ci->system_settings->getName('paused_greeting').",<br>por favor verificar si estos proyectos seran reasignados o continuaran con fiscal_name.",
             "completed" => "Estimado fiscal_name,<br>por favor continuar con la gestion de los siguientes proyectos para que sean energizados y se envien sus As built.",
             "project_energized" => "PROYECTOS ENERGIZADOS",
             "cre_return_order" => "Estimado fiscal_name,<br>por favor gestionar la devolucion de materiales de los siguientes proyectos.",
-            "project_return_materials" => "Estimado Mario Aguilera,<br>por favor continuar con la gestion de cobro de los siguientes proyectos.",
+            "project_return_materials" => "Estimado ".$ci->system_settings->getName('collection_greeting').",<br>por favor continuar con la gestion de cobro de los siguientes proyectos.",
             "conciliation_reception" => "Estimado fiscal_name,<br>por favor gestionar la conciliacion de los siguientes proyectos.",
         );
 
@@ -395,20 +341,9 @@ class Model_user extends Model_user_base
         $responseList = array();
         foreach($statusListToNotify as $status => $projectList)
         {
-            $sendToCC = array(
-                "vhsuarez@serebo.com",
-                "gilbertof@serebo.com",
-                "vh.suarez@serebo.com"
-            );
-
-            //Special validation when status = cre_return_order
-            if($status == "cre_return_order")
-            {
-                //Notify as CC to fduran when the status is CRE return order
-                $sendToCC[] = 'fduran@serebo.com';
-            }
             $supervisionList = PublicController::internalNoticeByStatus($status);
             $sendTo = $supervisionList["to"];
+            $sendToCC = $supervisionList["cc"];
             $fiscalKey = array_search("fiscal", $sendTo);
             if($fiscalKey !== FALSE)
             {
@@ -429,9 +364,9 @@ class Model_user extends Model_user_base
             $email = $emailHandler->initialize();
             $email->from(EmailHandler::getSender(), $ci->system_settings->getEmailFooterText());
             $email->reply_to(getenv('MAIL_FROM_ADDRESS'), $ci->system_settings->getEmailFooterText());
+            // En pausados y devueltos el "fiscal" son varios correos separados por coma
+            $sendTo = array_values(array_filter(array_map('trim', explode(',', implode(',', $sendTo)))));
             $email->to($emailHandler->getEmailByEnvironment($sendTo));
-            if($status == 'completed')
-                $sendToCC[] = 'pvargas@serebo.com';
             $email->cc($emailHandler->getEmailByEnvironment($sendToCC));
             $subject = $subjectList[$status].'('.$sereboFiscalFullName.')';
             $email->subject($subject);
@@ -440,7 +375,7 @@ class Model_user extends Model_user_base
             // echo "<pre>";var_dump('SUBJECT: '.$subject,"TO: ".implode(",",$sendTo),"CC: ".implode(",",$sendToCC), $ci->load->view("default-template/panel/email-template/serebo-members-reminder-projects", $data, true));
             try
             {
-                if($email->Send())
+                if(!empty($sendTo) && $email->Send())
                 {
                     $sendMessageResponse['success'] = 1;
                     $sendMessageResponse['message'] = "\nNotice sent successfully.".$messageDetail;
@@ -471,14 +406,6 @@ class Model_user extends Model_user_base
             'appFaviconUrl' => $ci->system_settings->getFaviconUrl(),
             'emailFooterText' => $ci->system_settings->getEmailFooterText()
         ];
-        $sendToCC = array(
-            "vhsuarez@serebo.com",
-            "gilbertof@serebo.com",
-            "vh.suarez@serebo.com",
-            "carloseduardol@serebo.com",
-            "cpocube@serebo.com",
-        );
-
         $subjectList = array(
             "approved" => "Proyectos aprobados",
             "project_has_been_created" => "Proyectos creados"
@@ -505,6 +432,7 @@ class Model_user extends Model_user_base
 
             $supervisionList = PublicController::internalNoticeByStatus($status);
             $sendTo = $supervisionList["to"];
+            $sendToCC = $supervisionList["cc"];
             $data['subject'] = $subjectList[$status];
             $data['shipmentDate'] = $shipmentDateList[$status];
             
@@ -526,7 +454,7 @@ class Model_user extends Model_user_base
             // echo "<pre>";var_dump('SUBJECT: '.$subject,"TO: ".implode(",",$sendTo),"CC: ".implode(",",$sendToCC), $message);
             try
             {
-                if($email->Send())
+                if(!empty($sendTo) && $email->Send())
                 {
                     $sendMessageResponse['success'] = 1;
                     $sendMessageResponse['message'] = "\nNotice sent successfully.".$messageDetail;
@@ -571,14 +499,7 @@ class Model_user extends Model_user_base
             'appFaviconUrl' => $ci->system_settings->getFaviconUrl(),
             'emailFooterText' => $ci->system_settings->getEmailFooterText()
         ];
-        $sendTo = array(
-            "vhsuarez@serebo.com",
-            "gilbertof@serebo.com",
-			"vh.suarez@serebo.com",
-            "maguilera@serebo.com",
-            "eddysonca@serebo.com",
-            "pablo.a.mendoza.v@gmail.com"
-        );
+        $sendTo = $ci->system_settings->getRecipients('clarification')['to'];
         $sendTo = array_merge($sendTo, $creFiscalEmails, $supervisingEmails);
         $emailHandler = new EmailHandler();
         $email = $emailHandler->initialize();
@@ -638,15 +559,14 @@ class Model_user extends Model_user_base
             'emailFooterText' => $ci->system_settings->getEmailFooterText()
         ];
 
-		$sendTo = [
-			"gilbertof@serebo.com",
-			"vh.suarez@serebo.com"
-        ];
+		$recipients = $ci->system_settings->getRecipients('report_external');
+		$sendTo = $recipients['to'];
 		$emailHandler = new EmailHandler();
 		$email = $emailHandler->initialize();
 		$email->from(EmailHandler::getSender(), $ci->system_settings->getEmailFooterText());
 		$email->reply_to(getenv('MAIL_FROM_ADDRESS'), $ci->system_settings->getEmailFooterText());
 		$email->to($emailHandler->getEmailByEnvironment($sendTo));
+		$email->cc($emailHandler->getEmailByEnvironment($recipients['cc']));
 		$email->subject("Reporte ejecutivo");
 		$email->attach($report->getFilePath());
 		$email->message($ci->load->view("default-template/panel/email-template/executive-report.php", $data, true));
@@ -654,7 +574,7 @@ class Model_user extends Model_user_base
     //    $ci->load->view("default-template/panel/email-template/executive-report.php", $data);
 		try
 		{
-			if($email->Send())
+			if(!empty($sendTo) && $email->Send())
 			{
 				$sendMessageResponse['success'] = 1;
 				$sendMessageResponse['message'] = "\nNotice sent successfully.".$messageDetail;
@@ -688,18 +608,14 @@ class Model_user extends Model_user_base
             'emailFooterText' => $ci->system_settings->getEmailFooterText()
         ];
 
-		$sendTo = [
-			"gilbertof@serebo.com",
-			"vhsuarez@serebo.com",
-			"vh.suarez@serebo.com",
-			"maguilera@serebo.com",
-			"eddysonca@serebo.com"
-        ];
+		$recipients = $ci->system_settings->getRecipients('report_internal');
+		$sendTo = $recipients['to'];
 		$emailHandler = new EmailHandler();
 		$email = $emailHandler->initialize();
 		$email->from(EmailHandler::getSender(), $ci->system_settings->getEmailFooterText());
 		$email->reply_to(getenv('MAIL_FROM_ADDRESS'), $ci->system_settings->getEmailFooterText());
 		$email->to($emailHandler->getEmailByEnvironment($sendTo));
+		$email->cc($emailHandler->getEmailByEnvironment($recipients['cc']));
 		$email->subject("Reporte ejecutivo");
 		$email->attach($report->getFilePath());
 		$email->message($ci->load->view("default-template/panel/email-template/executive-report.php", $data, true));
@@ -707,7 +623,7 @@ class Model_user extends Model_user_base
     //    $ci->load->view("default-template/panel/email-template/executive-report.php", $data);
 		try
 		{
-			if($email->Send())
+			if(!empty($sendTo) && $email->Send())
 			{
 				$sendMessageResponse['success'] = 1;
 				$sendMessageResponse['message'] = "\nNotice sent successfully.".$messageDetail;
@@ -771,15 +687,14 @@ class Model_user extends Model_user_base
             'emailFooterText' => $ci->system_settings->getEmailFooterText()
         ];
 
-		$sendTo = array(
-			"gilbertof@serebo.com",
-		);
+		$recipients = $ci->system_settings->getRecipients('report_daily');
+		$sendTo = $recipients['to'];
 		$emailHandler = new EmailHandler();
 		$email = $emailHandler->initialize();
 		$email->from(EmailHandler::getSender(), $ci->system_settings->getEmailFooterText());
 		$email->reply_to(getenv('MAIL_FROM_ADDRESS'), $ci->system_settings->getEmailFooterText());
 		$email->to($emailHandler->getEmailByEnvironment($sendTo));
-        $email->cc($emailHandler->getEmailByEnvironment('javier.jair.cussy.saucedo@gmail.com'));
+		$email->cc($emailHandler->getEmailByEnvironment($recipients['cc']));
 		$email->subject($subject);
 
         if (in_array('builderGeneralReport',$reports)) 
@@ -804,7 +719,7 @@ class Model_user extends Model_user_base
 //        $ci->load->view("default-template/panel/email-template/daily-reports.php", $data);
 		try
 		{
-			if($email->Send())
+			if(!empty($sendTo) && $email->Send())
 			{
 				$sendMessageResponse['success'] = 1;
 				$sendMessageResponse['message'] = "\nNotice sent successfully.".$messageDetail;

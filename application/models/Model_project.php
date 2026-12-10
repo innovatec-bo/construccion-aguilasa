@@ -2003,13 +2003,13 @@ class Model_project extends Model_project_base
                 switch ($row['keyword_pst']) 
                 {
                     case 'project_return_materials':
-                        $reminderList[1000]['creFiscalFullName'] = "Layonel Lujan";
-                        $reminderList[1000]['creFiscalEmail'] = "layonelrln@cre.com.bo";
+                        $reminderList[1000]['creFiscalFullName'] = get_instance()->system_settings->getName('project_return_materials');
+                        $reminderList[1000]['creFiscalEmail'] = get_instance()->system_settings->getRecipients('cre_project_return_materials')['to'][0] ?? '';
                         $reminderList[1000]['statusListToNotify'][$row['keyword_pst']][] = $row;
                         break;
                     case 'conciliation_shipment':
-                            $reminderList[1001]['creFiscalFullName'] = "Layonel Lujan";
-                            $reminderList[1001]['creFiscalEmail'] = "layonelrln@cre.com.bo";
+                            $reminderList[1001]['creFiscalFullName'] = get_instance()->system_settings->getName('conciliation_shipment');
+                            $reminderList[1001]['creFiscalEmail'] = get_instance()->system_settings->getRecipients('cre_conciliation_shipment')['to'][0] ?? '';
                             $reminderList[1001]['statusListToNotify'][$row['keyword_pst']][] = $row;
                             break;
                     default:
@@ -2041,8 +2041,6 @@ class Model_project extends Model_project_base
 				// }
                 // else
 				// {
-				// 	$reminderList[1000]['creFiscalFullName'] = "Victor Miranda";
-				// 	$reminderList[1000]['creFiscalEmail'] = "victormg@cre.com.bo";
 				// 	$reminderList[1000]['statusListToNotify'][$row['keyword_pst']][] = $row;
 				// }
             }
@@ -2070,26 +2068,10 @@ class Model_project extends Model_project_base
                     /** @var  $user Model_user */
                     if ($user->getId() == $row["fiscal_responsible_id"])
                     {
-                        //Special validation for retired fiscals
-                        switch ($user->getEmail()) 
-                        {
-                            case 'walvarez@serebo.com':
-                                $userFullName = "Mauro Leonel Litt Garcia";
-                                $userEmail = "maurol@serebo.com";    
-                                break;
-                            case 'rubenaf@serebo.com':
-                                $userFullName = "Mario Aguilera";
-                                $userEmail = "maguilera@serebo.com";
-                                break;
-                            case 'maurol_deactive@serebo.com':
-                            case 'pmendoza@serebo.com':
-                                $userFullName = "Pepe Vargas";
-                                $userEmail = "pvargas@serebo.com";
-                                break;
-                            default:
-                            $userFullName = $user->getFullName();
-                            $userEmail = $user->getEmail();
-                        }
+                        //Retired fiscals are replaced according to Sistema v2 configuration
+                        $replacement = get_instance()->system_settings->getReplacement($user->getEmail());
+                        $userFullName = $replacement['name'] ?? $user->getFullName();
+                        $userEmail = $replacement['email'] ?? $user->getEmail();
                         $reminderList[$user->getId()]['sereboFiscalFullName'] = $userFullName;
                         $reminderList[$user->getId()]['sereboFiscalEmail'] = $userEmail;
                         //If the project is on status energized then let's put it in completed group.

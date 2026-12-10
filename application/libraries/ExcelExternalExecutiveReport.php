@@ -26,34 +26,9 @@ class ExcelExternalExecutiveReport
         $this->_workflowDetail = array();
         $this->_generalExecutiveReportToPrint = array();
         $this->_phpSpreadsheet = new Spreadsheet();
-        $this->_dependency_deprecated = array(
-			'juancgh@cre.com.bo' => 'Jorge Domínguez',
-			'joseeba@cre.com.bo' => 'Jorge Domínguez',
-			'miltonro@cre.com.bo' => 'Jorge Domínguez',
-			'rclaure@cruztel.com' => 'Jorge Domínguez',
-			'pablopdvm@gmail.com' => 'Jorge Domínguez',
-			'layonelrlm@cre.com.bo' => 'Jorge Domínguez',
-			'carlosagad@cre.com.bo' => 'Jorge Domínguez',
-			'diegoasr@cre.com.bo' => 'Jorge Domínguez',
-			'dariojfm@cre.com.bo' => 'Jorge Domínguez',
-			'paulrs@cre.com.bo' => 'Jorge Domínguez',
-			'robertomm@cre.com.bo' => 'Jorge Domínguez',
-			'christianvr@cre.com.bo' => 'Jorge Domínguez',
-			'luisdf@cre.com.bo' => 'Alberto Lovera',
-			'salviocm@cre.com.bo' => 'Alberto Lovera',
-			'rolandodc@cre.com.bo' => 'Alberto Lovera',
-			'juancmg@cre.com.bo' => 'Alberto Lovera',
-			'erlinac@cre.com.bo' => 'Alberto Lovera',
-			'mariodgr@cre.com.bo' => 'Alberto Lovera',
-			'josers@cre.com.bo' => 'Alberto Lovera',
-			'javiervm@cre.com.bo' => 'Alberto Lovera',
-			'miltonmr@cre.com.bo' => 'Alberto Lovera',
-			'jhonyvv@cre.com.bo' => 'Alberto Lovera',
-			'reneoom@cre.com.bo' => 'Alberto Lovera'
-		);
 		$this->_dependency = [
-			'gis' => 'Jorge Domínguez',
-			'gir' => 'Alberto Lovera'
+			'gis' => get_instance()->system_settings->getName('dependency_gis'),
+			'gir' => get_instance()->system_settings->getName('dependency_gir')
 		];
 		$this->_fileName = 'Informe Ejecutivo Externo - '.date("d.m.y h.i A").'.xlsx';
     }
@@ -414,7 +389,7 @@ class ExcelExternalExecutiveReport
 			if($statusKeyword == "project_return_materials")
 			{
 				$creFiscalId = 1000;
-				$creFiscalName = "Victor Miranda";
+				$creFiscalName = get_instance()->system_settings->getName('returned_materials_external');
 			}
 			$totalBudget = PublicController::getPaymentByStatusFromWorkflow($row);
 			if(!isset($generalExecutiveReportToPrint[$creFiscalId]))

@@ -281,20 +281,7 @@
                     <?php
 
                     $magicLoginSystemV2Url = getenv('SYSTEM_V2_URL').'/home/magic-login/' . $sessionUser->id;
-                    if (in_array($sessionUser->email, [
-                        'jair@twiiti.com', 
-                        'maguilera@serebo.com', 
-                        'genaromj@serebo.com', 
-                        'eddysonca@serebo.com', 
-                        'gilbertof@serebo.com', 
-                        'fduran@serebo.com', 
-                        'luisal@serebo.com', 
-                        'alexander@serebo.com',
-
-                        'gmolina@aguilasa.com',
-                        'maguilera@aguilasa.com', 
-                        'aavalos@aguilasa.com'
-                        ])) {
+                    if (get_instance()->system_settings->canAccessSystemV2($sessionUser->email)) {
                     ?>
                     <li><a href="<?= $magicLoginSystemV2Url ?>" target="_blank"><i class="fa fa-sign-in fa-fw"></i> Sistema v2</a>
                 <?php

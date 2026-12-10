@@ -167,67 +167,12 @@ class PublicController extends CI_Controller
 
     public static function creFiscalSupervisingList($creFiscalEmail)
     {
-        $list = array(
-//            SISTEMA INTEGRADO
-            'joseosy@cre.com.bo' => array('albertol@cre.com.bo','nicolaps@cre.com.bo','lorgiocc@cre.com.bo'),
-            'luisdf@cre.com.bo' => array('albertol@cre.com.bo','nicolaps@cre.com.bo'),
-            'salviocm@cre.com.bo' => array('albertol@cre.com.bo','nicolaps@cre.com.bo'),
-            'rolandodc@cre.com.bo' => array('albertol@cre.com.bo','nicolaps@cre.com.bo'),
-            'juancmg@cre.com.bo' => array('albertol@cre.com.bo','nicolaps@cre.com.bo'),
-            'erlinac@cre.com.bo' => array('albertol@cre.com.bo','nicolaps@cre.com.bo'),
-            'mariodgr@cre.com.bo' => array('albertol@cre.com.bo','nicolaps@cre.com.bo'),
-            'josers@cre.com.bo' => array('albertol@cre.com.bo','nicolaps@cre.com.bo'),
-            'javiervm@cre.com.bo' => array('albertol@cre.com.bo','nicolaps@cre.com.bo'),
-            'miltonmr@cre.com.bo' => array('albertol@cre.com.bo','nicolaps@cre.com.bo'),
-            'jhonyvv@cre.com.bo' => array('albertol@cre.com.bo','nicolaps@cre.com.bo'),//Not in excel list
-            'reneoom@cre.com.bo' => array('albertol@cre.com.bo','nicolaps@cre.com.bo'),//Not in excel list
-            'christianvr@cre.com.bo' => array('albertol@cre.com.bo','nicolaps@cre.com.bo'),//Not in excel list
-			//'victormg@cre.com.bo' => array('albertol@cre.com.bo','nicolaps@cre.com.bo','martinlp@cre.com.bo'),//Not in excel list
-//            SISTEMA INTEGRADO
-            'juancgh@cre.com.bo' => array('jorgedo@cre.com.bo','sergiommp@cre.com.bo','percygg@cre.com.bo'),
-            'joseeba@cre.com.bo' => array('jorgedo@cre.com.bo','sergiommp@cre.com.bo','percygg@cre.com.bo'),
-            'miltonro@cre.com.bo' => array('jorgedo@cre.com.bo','sergiommp@cre.com.bo','percygg@cre.com.bo'),
-            'rclaure@cruztel.com' => array('jorgedo@cre.com.bo','sergiommp@cre.com.bo','percygg@cre.com.bo'),
-            'pablopdvm@gmail.com' => array('jorgedo@cre.com.bo','sergiommp@cre.com.bo','percygg@cre.com.bo'),
-            'layonelrlm@cre.com.bo' => array('jorgedo@cre.com.bo','sergiommp@cre.com.bo','percygg@cre.com.bo','albertol@cre.com.bo','nicolaps@cre.com.bo','martinlp@cre.com.bo'),//Not in excel list
-//            SISTEMA INTEGRADO
-            'carlosagad@cre.com.bo' => array('jorgedo@cre.com.bo','carlosmc@cre.com.bo','percygg@cre.com.bo'),
-            'diegoasr@cre.com.bo' => array('jorgedo@cre.com.bo','carlosmc@cre.com.bo','percygg@cre.com.bo'),
-            'dariojfm@cre.com.bo' => array('jorgedo@cre.com.bo','percygg@cre.com.bo','sergiommp@cre.com.bo'),
-//            SISTEMA MISIONES
-            'santosbcg@cre.com.bo' => array('oscarbr@cre.com.bo','anibalga@cre.com.bo', 'jhonnyrc@cre.com.bo'),
-            'walterag@cre.com.bo' => array('oscarbr@cre.com.bo','anibalga@cre.com.bo', 'jhonnyrc@cre.com.bo'),
-            'hermanvf@cre.com.bo' => array('oscarbr@cre.com.bo','anibalga@cre.com.bo', 'jhonnyrc@cre.com.bo'),
-            'santiagojse@cre.com.bo' => array('oscarbr@cre.com.bo','anibalga@cre.com.bo', 'jhonnyrc@cre.com.bo'),
-//            SISTEMA GERMAN BUSH
-            'joselrs@cre.com.bo' => array('rolandsh@cre.com.bo','juanjal@cre.com.bo'),
-//            SISTEMA  ROBORE
-            'darwindm@cre.com.bo' => array('rolandsh@cre.com.bo','wilsongg@cre.com.bo'),
-//            SISTEMA  VALLES
-            'oresterb@cre.com.bo' => array('rolandoecp@cre.com.bo','rogerwrc@cre.com.bo'),
-            //News(Not in excel list//Not in excel list)
-            'sergiommp@cre.com.bo' => array('jorgedo@cre.com.bo'),
-            'paulrs@cre.com.bo' => array('dariojfm@cre.com.bo','sergiommp@cre.com.bo','jorgedo@cre.com.bo','percygg@cre.com.bo'),
-            'robertomm@cre.com.bo' => array('sergiommp@cre.com.bo','jorgedo@cre.com.bo')
-        );
-        return isset($list[$creFiscalEmail])?$list[$creFiscalEmail]:array();
+        return get_instance()->system_settings->getCreSupervisors($creFiscalEmail);
     }
 
     public static function internalNoticeByStatus($status)
     {
-        $statusList = array(
-            "project_has_been_created" => array("to" => array("carloseduardol@serebo.com"), "cc" => array()),
-            "approved" => array("to" => array("maguilera@serebo.com","eddysonca@serebo.com"), "cc" => array()),
-            "assign_to" => array("to" => array("fiscal","maguilera@serebo.com","eddysonca@serebo.com"), "cc" => array()),
-            "in_progress" => array("to" => array("fiscal","maguilera@serebo.com","eddysonca@serebo.com"), "cc" => array()),
-            "paused" => array("to" => array("fiscal","maguilera@serebo.com","eddysonca@serebo.com"), "cc" => array()),
-            "completed" => array("to" => array("fiscal","maguilera@serebo.com","eddysonca@serebo.com"), "cc" => array()),
-            "project_energized" => array("to" => array("fiscal","maguilera@serebo.com","eddysonca@serebo.com"), "cc" => array()),
-            "cre_return_order" => array("to" => array("fiscal","maguilera@serebo.com","eddysonca@serebo.com"), "cc" => array()),
-            "project_return_materials" => array("to" => array("maguilera@serebo.com"), "cc" => array()),
-            "conciliation_reception" => array("to" => array("fiscal","maguilera@serebo.com","eddysonca@serebo.com"), "cc" => array())
-        );
-        return $statusList[$status];
+        return get_instance()->system_settings->getRecipients('status_'.$status);
     }
 
 	public static function getPaymentByStatusFromWorkflow($row, $forceKeyword = "")
@@ -682,9 +627,14 @@ class PrivateController extends PublicController
         return $filterMap;
     }
 
-	public function testMailServer($to = 'jair@twiiti.com')
+	public function testMailServer($to = null)
 	{
 		$ci = &get_instance();
+		$to = $to ?: $ci->system_settings->getRecipients('test_mail')['to'];
+		if (empty($to))
+		{
+			exit('MAIL_PRUEBA_TO no esta configurado en Sistema v2.');
+		}
 //		$ci->load->library('encrypt');
 		$emailHandler = new EmailHandler();
 		$email = $emailHandler->initialize();

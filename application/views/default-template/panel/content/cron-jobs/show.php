@@ -48,9 +48,9 @@
                                 <strong>Subject</strong><br>
                                 EN CONSTRUCCI&Oacute;N(Mauro Leonel Litt Garcia)<br>
                                 <strong>To</strong><br>
-                                maurol@serebo.com, maguilera@serebo.com, eddysonca@serebo.com<br>
+                                fiscal@example.com, destino1@example.com, destino2@example.com<br>
                                 <strong>CC</strong><br>
-                                vhsuarez@serebo.com, gilbertof@serebo.com, vh.suarez@serebo.com<br>
+                                copia1@example.com, copia2@example.com<br>
                             </address>
                             <p>
                                 <a href="#" class="btn btn-primary" role="button">Enviar</a> 
@@ -66,9 +66,9 @@
                                 <strong>Subject</strong><br>
                                 EN CONSTRUCCI&Oacute;N(Mauro Leonel Litt Garcia)<br>
                                 <strong>To</strong><br>
-                                maurol@serebo.com, maguilera@serebo.com, eddysonca@serebo.com<br>
+                                fiscal@example.com, destino1@example.com, destino2@example.com<br>
                                 <strong>CC</strong><br>
-                                vhsuarez@serebo.com, gilbertof@serebo.com, vh.suarez@serebo.com<br>
+                                copia1@example.com, copia2@example.com<br>
                             </address>
                             <p>
                                 <a href="#" class="btn btn-primary" role="button">Enviar</a> 
@@ -84,9 +84,9 @@
                                 <strong>Subject</strong><br>
                                 EN CONSTRUCCI&Oacute;N(Mauro Leonel Litt Garcia)<br>
                                 <strong>To</strong><br>
-                                maurol@serebo.com, maguilera@serebo.com, eddysonca@serebo.com<br>
+                                fiscal@example.com, destino1@example.com, destino2@example.com<br>
                                 <strong>CC</strong><br>
-                                vhsuarez@serebo.com, gilbertof@serebo.com, vh.suarez@serebo.com<br>
+                                copia1@example.com, copia2@example.com<br>
                             </address>
                             <p>
                                 <a href="#" class="btn btn-primary" role="button">Enviar</a> 
