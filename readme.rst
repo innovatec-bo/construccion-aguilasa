@@ -1,70 +1,72 @@
-###################
-What is CodeIgniter
-###################
+# OVERVIEW · Core (Version 1)
 
-CodeIgniter is an Application Development Framework - a toolkit - for people
-who build web sites using PHP. Its goal is to enable you to develop projects
-much faster than you could if you were writing code from scratch, by providing
-a rich set of libraries for commonly needed tasks, as well as a simple
-interface and logical structure to access these libraries. CodeIgniter lets
-you creatively focus on your project by minimizing the amount of code needed
-for a given task.
+Sistema web para la **gestión integral de proyectos de construcción eléctrica**. Reúne en una sola plataforma el flujo de trabajo de cada proyecto, su presupuesto, los materiales que consume y los reportes para la toma de decisiones.
 
-*******************
-Release Information
-*******************
+Este repositorio contiene el **producto base (core)**, desarrollado en **CodeIgniter 3**, que trabaja en conjunto con **Version 2**, desarrollada en **Laravel 11**.
 
-This repo contains in-development code for future releases. To download the
-latest stable release please visit the `CodeIgniter Downloads
-<https://codeigniter.com/download>`_ page.
+---
 
-**************************
-Changelog and New Features
-**************************
+## Contenido
 
-You can find a list of all changes for each release in the `user
-guide change log <https://github.com/bcit-ci/CodeIgniter/blob/develop/user_guide_src/source/changelog.rst>`_.
+- [Funcionalidades](#funcionalidades)
+- [Arquitectura e integración](#arquitectura-e-integración)
+- [Requisitos del servidor](#requisitos-del-servidor)
 
-*******************
-Server Requirements
-*******************
+---
 
-PHP version 5.6 or newer is recommended.
+## Funcionalidades
 
-It should work on 5.3.7 as well, but we strongly advise you NOT to run
-such old versions of PHP, because of potential security and performance
-issues, as well as missing features.
+| Área | Qué permite |
+|---|---|
+| **Proyectos** | Administrar los proyectos de construcción eléctrica y su operación diaria. |
+| **Flujo de trabajo** | Dar seguimiento al *workflow*, sincronizado con Version 2. |
+| **Presupuestos** | Controlar el presupuesto de los proyectos. |
+| **Materiales e inventarios** | Registrar movimientos de materiales y dar seguimiento a las existencias. |
+| **Conciliaciones** | Gestionar las conciliaciones de los proyectos. |
+| **Reportes** | Generar reportes ejecutivos y exportarlos a Excel con PhpSpreadsheet. |
 
-************
-Installation
-************
+---
 
-Please see the `installation section <https://codeigniter.com/user_guide/installation/index.html>`_
-of the CodeIgniter User Guide.
+## Arquitectura e integración
 
-*******
-License
-*******
+El sistema se compone de dos aplicaciones que comparten la base de datos:
 
-Please see the `license
-agreement <https://github.com/bcit-ci/CodeIgniter/blob/develop/user_guide_src/source/license.rst>`_.
+```mermaid
+flowchart LR
+    U([Usuarios]) --> V1["Version 1<br/>CodeIgniter 3<br/>(este repositorio)"]
+    V1 <-->|"APIs internas y<br/>sincronización de workflow"| V2["Version 2<br/>Laravel 11"]
+    V1 --> DB[("MySQL / MariaDB<br/>compartida")]
+    V2 --> DB
+```
 
-*********
-Resources
-*********
+### Responsabilidades
 
--  `User Guide <https://codeigniter.com/docs>`_
--  `Language File Translations <https://github.com/bcit-ci/codeigniter3-translations>`_
--  `Community Forums <http://forum.codeigniter.com/>`_
--  `Community Wiki <https://github.com/bcit-ci/CodeIgniter/wiki>`_
--  `Community Slack Channel <https://codeigniterchat.slack.com>`_
+**Version 1 (CodeIgniter 3)** es la aplicación principal:
 
-Report security issues to our `Security Panel <mailto:security@codeigniter.com>`_
-or via our `page on HackerOne <https://hackerone.com/codeigniter>`_, thank you.
+- Operación diaria.
+- Gestión de proyectos.
+- Movimientos de materiales.
+- Exportación de reportes en Excel.
 
-***************
-Acknowledgement
-***************
+**Version 2 (Laravel 11)** es el servicio complementario:
 
-The CodeIgniter team would like to thank EllisLab, all the
-contributors to the CodeIgniter project and you, the CodeIgniter user.
+- Expone APIs internas, por ejemplo `/api/v1/settings`.
+- Administra la identidad visual con *Spatie Laravel Settings*.
+- Controla los *feature flags* por cliente (`config/features.php` + `.env`).
+- Sincroniza el *workflow* (`WorkflowSyncNotifier`).
+
+---
+
+## Requisitos del servidor
+
+| Componente | Requisito |
+|---|---|
+| **PHP** | 8.2 recomendado |
+| **Servidor web** | Apache 2.4+ con `mod_rewrite` y PHP-FPM (o equivalente) |
+| **Base de datos** | MySQL o MariaDB (compartida con Version 2) |
+| **Extensiones PHP** | `mbstring`, `gd`, `zip`, `xml`, `curl`, `intl`, `mysqli` / `pdo_mysql` |
+| **Dependencias** | Composer: `phpoffice/phpspreadsheet`, `guzzlehttp/guzzle` y las demás definidas en `composer.json` |
+
+> **PHP 8.2 o superior:** es necesario suprimir las advertencias `E_DEPRECATED` originadas por propiedades dinámicas, o declarar esas propiedades explícitamente.
+
+---
