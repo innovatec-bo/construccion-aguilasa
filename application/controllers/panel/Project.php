@@ -1061,6 +1061,7 @@ class Project extends PrivateController
 			//change responsible list in building process
 			if(!is_null($responsibleIds))
 				Model_status_log_responsible::reAssignResponsibleIds($responsibleIds, $project->getId());
+            WorkflowSyncNotifier::notify($project->getId());
 			$this->session->set_flashdata("successMessage", "Proyecto modificado correctamente!");
 			redirect(base_url("panel/Project/quickSetup/".$project->getId()));
 		}
