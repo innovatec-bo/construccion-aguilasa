@@ -4,10 +4,10 @@ defined('BASEPATH') OR exit('No direct script access allowed');
 /**
  * WarehouseStockClient
  *
- * Pregunta a Serebo2 si un movimiento de almacen se puede guardar sin dejar el stock en negativo
- * ("no inventarse materiales"). Serebo2 es la unica fuente de las reglas de saldo.
+ * Pregunta a la version 2 si un movimiento de almacen se puede guardar sin dejar el stock en negativo
+ * ("no inventarse materiales"). la version 2 es la unica fuente de las reglas de saldo.
  *
- * A diferencia de WorkflowSyncNotifier, aqui el fallo NO es silencioso: si Serebo2 no responde,
+ * A diferencia de WorkflowSyncNotifier, aqui el fallo NO es silencioso: si la version 2 no responde,
  * check() devuelve ok = false con 'error', y quien llama debe impedir el movimiento (no se puede
  * garantizar el stock sin consultarlo).
  *
@@ -66,8 +66,8 @@ class WarehouseStockClient
         if ($curlError || $httpCode !== 200 || !is_array($data) || !array_key_exists('ok', $data))
         {
             $reason = $curlError ?: "HTTP {$httpCode}: " . mb_substr((string)$responseBody, 0, 300);
-            log_message('error', "[WarehouseStockClient] FAILED — could not validate stock on Serebo2. Reason: {$reason}. URL: {$apiUrl}");
-            return ['ok' => false, 'shortages' => [], 'error' => 'No se pudo validar el stock en Serebo2: ' . $reason];
+            log_message('error', "[WarehouseStockClient] FAILED — could not validate stock on version 2. Reason: {$reason}. URL: {$apiUrl}");
+            return ['ok' => false, 'shortages' => [], 'error' => 'No se pudo validar el stock en la version 2: ' . $reason];
         }
 
         return [
@@ -146,8 +146,8 @@ class WarehouseStockClient
         if ($curlError || $httpCode !== 200 || !is_array($data))
         {
             $reason = $curlError ?: "HTTP {$httpCode}: " . mb_substr((string)$responseBody, 0, 300);
-            log_message('error', "[WarehouseStockClient] FAILED — could not read stock from Serebo2. Reason: {$reason}. URL: {$apiUrl}");
-            return ['ok' => false, 'balances' => [], 'error' => 'No se pudo consultar el stock en Serebo2: ' . $reason];
+            log_message('error', "[WarehouseStockClient] FAILED — could not read stock from version 2. Reason: {$reason}. URL: {$apiUrl}");
+            return ['ok' => false, 'balances' => [], 'error' => 'No se pudo consultar el stock en la version 2: ' . $reason];
         }
 
         return ['ok' => true, 'balances' => $data, 'error' => null];
