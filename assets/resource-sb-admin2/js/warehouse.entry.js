@@ -45,6 +45,7 @@ $(document).ready(function() {
 	let warehouse = new WarehouseHandler();
 	warehouse.loadEventHandlers();
 	warehouse.reservationNumberVisibility();
+	warehouse.reservationNumberTextVisibility();
 	warehouse.loadRequestedData();
 	WarehouseHandler.columnsVisibility();
 	WarehouseHandler.builderSelectionVisibility();

@@ -58,7 +58,7 @@ class Warehouse extends PrivateController
 		$summaryType = $this->input->post('summary-type');
 
 		$typesWithSelectReservation = ['3', '8'];
-		$typesWithManualReservation = ['9', '13'];
+		$typesWithManualReservation = ['2','9', '13'];
 		if (in_array($summaryType, $typesWithSelectReservation)) {
 			$this->form_validation->set_rules('reservation-number', 'Nro reserva', 'trim|required');
 		}

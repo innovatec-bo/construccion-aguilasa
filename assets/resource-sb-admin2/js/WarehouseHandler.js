@@ -131,8 +131,8 @@ class WarehouseHandler {
         switch (optionSelected) {
             case 9:
             case 13:
+            case 2:
                 $component.slideDown();
-                console.log('toc toc');
                 break;
             default:
                 $component.slideUp();

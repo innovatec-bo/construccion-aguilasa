@@ -176,6 +176,7 @@ class WarehouseHandler
 		{
 			case 9:
 			case 13:
+			case 2:
 				$component.slideDown();
 				break;
 			default:
