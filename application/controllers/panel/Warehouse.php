@@ -204,19 +204,10 @@ class Warehouse extends PrivateController
 
 	public function registerMovement()
 	{
-		$summaryTypes = Model_material_summary_type::getByMovementType(['in','out']);
-		$projects = Model_project::getByStatusKeywordList(['approved','assign_to','in_progress','stopped','paused','completed','as_built','conciliation_reception','conciliation_shipment','cre_return_order','project_return_materials','project_energized']);
-		$metaData = [
-			'viewTitle' => 'Registrar movimiento de materiales',
-			'summaryTypeTitle' => 'Tipo de movimiento',
-			'summaryTypes' => $summaryTypes,
-			'showSearchBox' => 1,
-			'materialsTitle' => 'Lista general',
-			'showAssignedMaterialsOnly' => 0,
-			'showBtnListAll' => 1,
-			'projects' => $projects
-		];
-		$this->_index($metaData);
+		$this->_tabTitle = 'Registrar movimiento de materiales';
+		$this->_loadPanelView('warehouse/register-movement-redirect', [
+			'newFormUrl' => getenv('SYSTEM_V2_URL').'/home/magic-login/' . $this->sessionUser->id.'/admin.materials-summary.create'//base_url('administracion/materials-summary/create'),
+		]);
 	}
 
 	public function requestMaterials()
